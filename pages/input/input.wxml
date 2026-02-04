@@ -1,0 +1,118 @@
+<!--pages/input/input.wxml-->
+<view class="container">
+  <view class="form-container card">
+    <view class="page-title">记录血糖</view>
+
+    <!-- Glucose Value -->
+    <view class="form-item">
+      <view class="form-label">血糖值 *</view>
+      <view class="input-group">
+        <input 
+          class="form-input" 
+          type="digit" 
+          value="{{value}}" 
+          bindinput="onValueInput" 
+          placeholder="请输入血糖值"
+        />
+        <view class="unit-picker">
+          <picker mode="selector" range="{{unitOptions}}" value="{{unitIndex}}" bindchange="onUnitChange" style="width: 100%; height: 100%;">
+            <view class="picker-value">{{unitOptions[unitIndex]}}</view>
+          </picker>
+        </view>
+      </view>
+      <view class="form-hint">
+        {{valueRangeHint}}
+      </view>
+    </view>
+
+    <!-- Reference Profile -->
+    <view class="form-item">
+      <view class="form-label">参考标准</view>
+      <view class="form-picker">
+        <picker mode="selector" range="{{referenceProfileOptions}}" value="{{referenceProfileIndex}}" bindchange="onReferenceProfileChange" style="width: 100%; height: 100%;">
+          <view class="picker-value">{{referenceProfileOptions[referenceProfileIndex]}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- Measurement Type -->
+    <view class="form-item">
+      <view class="form-label">测量类型 *</view>
+      <view class="form-picker">
+        <picker mode="selector" range="{{typeOptions}}" value="{{typeIndex}}" bindchange="onTypeChange" style="width: 100%; height: 100%;">
+          <view class="picker-value">{{typeOptions[typeIndex]}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <!-- Custom Time (shown only when custom type is selected) -->
+    <view class="form-item" wx:if="{{showCustomTime}}">
+      <view class="form-label">餐后时间 *</view>
+      <input 
+        class="form-input" 
+        type="text" 
+        value="{{customTime}}" 
+        bindinput="onCustomTimeInput" 
+        placeholder="例如: 30分钟, 1.5小时"
+      />
+    </view>
+
+    <!-- Date and Time -->
+    <view class="form-item">
+      <view class="form-label">日期时间 *</view>
+      <view class="datetime-group">
+        <view class="date-picker">
+          <picker mode="date" value="{{date}}" bindchange="onDateChange" style="width: 100%; height: 100%;">
+            <view class="picker-value">{{date}}</view>
+          </picker>
+        </view>
+        <view class="time-picker">
+          <picker mode="time" value="{{time}}" bindchange="onTimeChange" style="width: 100%; height: 100%;">
+            <view class="picker-value">{{time}}</view>
+          </picker>
+        </view>
+      </view>
+    </view>
+
+    <!-- Note -->
+    <view class="form-item">
+      <view class="form-label">备注</view>
+      <textarea 
+        class="form-textarea" 
+        value="{{note}}" 
+        bindinput="onNoteInput" 
+        placeholder="添加备注（可选）"
+        maxlength="200"
+      />
+    </view>
+
+    <!-- Action Buttons -->
+    <view class="button-group">
+      <button class="btn-save" bindtap="saveRecord">保存</button>
+      <button class="btn-reset" bindtap="resetForm">重置</button>
+    </view>
+  </view>
+
+  <!-- Reference Information -->
+  <view class="reference-card card">
+    <view class="reference-title">参考标准 ({{referenceProfile === 'pregnancy' ? '孕期' : '标准'}} · {{unit}})</view>
+    <view class="reference-list">
+      <view class="reference-item">
+        <text class="ref-label">空腹血糖:</text>
+        <text class="ref-value">{{references.fasting}}</text>
+      </view>
+      <view class="reference-item">
+        <text class="ref-label">餐后1小时:</text>
+        <text class="ref-value">{{references.oneHour}}</text>
+      </view>
+      <view class="reference-item">
+        <text class="ref-label">餐后2小时:</text>
+        <text class="ref-value">{{references.twoHour}}</text>
+      </view>
+      <view class="reference-item">
+        <text class="ref-label">餐后3小时:</text>
+        <text class="ref-value">{{references.threeHour}}</text>
+      </view>
+    </view>
+  </view>
+</view>

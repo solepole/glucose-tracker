@@ -1,0 +1,95 @@
+<!--pages/home/home.wxml-->
+<view class="container">
+  <!-- Header -->
+  <view class="header card">
+    <view class="header-top">
+      <view class="header-title">血糖监测</view>
+      <view class="header-actions">
+        <button class="action-btn" size="mini" bindtap="switchUnit">
+          {{unit}}
+        </button>
+        <button class="action-btn" size="mini" bindtap="switchReferenceProfile">
+          {{referenceProfile === 'pregnancy' ? '孕期' : '标准'}}
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- Statistics -->
+  <view wx:if="{{hasData}}" class="stats-container card">
+    <view class="stats-title">统计信息</view>
+    <view class="stats-subtitle">{{referenceProfile === 'pregnancy' ? '孕期' : '标准'}}</view>
+    <view class="stats-grid">
+      <view class="stat-item">
+        <text class="stat-label">平均值</text>
+        <text class="stat-value">{{stats.average}} {{unit}}</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-label">最高值</text>
+        <text class="stat-value text-danger">{{stats.highest}} {{unit}}</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-label">最低值</text>
+        <text class="stat-value text-normal">{{stats.lowest}} {{unit}}</text>
+      </view>
+      <view class="stat-item">
+        <text class="stat-label">正常率</text>
+        <text class="stat-value">{{stats.normalRate}}%（{{stats.normalCount}}/{{stats.totalCount}}）</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Chart Area -->
+  <view class="chart-container card">
+    <view class="chart-header">
+      <text class="chart-title">最近30条记录</text>
+      <text class="chart-subtitle">{{referenceProfile === 'pregnancy' ? '孕期' : '标准'}}</text>
+    </view>
+    
+    <view wx:if="{{hasData}}" class="chart-wrapper">
+      <scroll-view scroll-x="{{true}}" class="chart-scroll" style="height: {{chartHeightRpx}}rpx;">
+        <view class="chart-canvas" style="width: {{chartWidthRpx}}rpx; height: {{chartHeightRpx}}rpx;">
+          <canvas type="2d" id="glucoseChart" class="chart" style="width: 100%; height: 100%;"></canvas>
+        </view>
+      </scroll-view>
+      
+      <!-- Legend -->
+      <view class="legend">
+        <view class="legend-item">
+          <view class="legend-color" style="background-color: #52c41a;"></view>
+          <text class="legend-text">正常</text>
+        </view>
+        <view class="legend-item">
+          <view class="legend-color" style="background-color: #faad14;"></view>
+          <text class="legend-text">偏高</text>
+        </view>
+        <view class="legend-item">
+          <view class="legend-color" style="background-color: #f5222d;"></view>
+          <text class="legend-text">警告</text>
+        </view>
+      </view>
+    </view>
+    
+    <view wx:else class="empty-state">
+      <text class="empty-text">暂无数据</text>
+      <text class="empty-hint">点击底部"记录"添加血糖数据</text>
+    </view>
+  </view>
+
+  <!-- Recent Records -->
+  <view wx:if="{{hasData}}" class="recent-records card">
+    <view class="section-title">最近记录</view>
+    <view class="record-list">
+      <view class="record-item" wx:for="{{records}}" wx:key="id">
+        <view class="record-time">{{item.displayTime}}</view>
+        <view class="record-type">{{item.displayType}}</view>
+        <view class="record-value {{item.statusClass}}">
+          {{item.displayValue}} {{unit}}
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Quick Add Button -->
+  <cover-view class="fab-cover" bindtap="goToInput">+</cover-view>
+</view>

@@ -1,0 +1,24 @@
+{
+  "name": "glucose-tracker",
+  "version": "1.0.0",
+  "description": "WeChat Mini Program for tracking glucose levels",
+  "main": "app.js",
+  "scripts": {
+    "dev": "echo 'Open this project in WeChat Developer Tools'",
+    "build": "echo 'Build using WeChat Developer Tools'"
+  },
+  "keywords": [
+    "wechat",
+    "miniprogram",
+    "glucose",
+    "health",
+    "diabetes",
+    "tracker"
+  ],
+  "author": "",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": ""
+  }
+}

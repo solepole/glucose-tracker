@@ -1,0 +1,148 @@
+<!--pages/history/history.wxml-->
+<view class="container">
+  <!-- Header -->
+  <view class="header card">
+    <view class="header-top">
+      <view class="header-title">历史记录</view>
+      <view class="header-actions">
+        <button class="action-btn" size="mini" bindtap="toggleFilter">
+          {{showFilter ? '隐藏' : '筛选'}}
+        </button>
+        <button class="action-btn" size="mini" bindtap="switchUnit">
+          {{unit}}
+        </button>
+        <button class="action-btn" size="mini" bindtap="switchReferenceProfile">
+          {{referenceProfile === 'pregnancy' ? '孕期' : '标准'}}
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <!-- Filter Panel -->
+  <view wx:if="{{showFilter}}" class="filter-panel card">
+    <view class="filter-title">日期筛选</view>
+    <view class="filter-row">
+      <view class="filter-item">
+        <text class="filter-label">开始日期</text>
+        <picker mode="date" value="{{startDate}}" bindchange="onStartDateChange">
+          <view class="filter-value">{{startDate}}</view>
+        </picker>
+      </view>
+      <view class="filter-item">
+        <text class="filter-label">结束日期</text>
+        <picker mode="date" value="{{endDate}}" bindchange="onEndDateChange">
+          <view class="filter-value">{{endDate}}</view>
+        </picker>
+      </view>
+    </view>
+    <view class="filter-buttons">
+      <button class="filter-btn apply" bindtap="applyFilter">应用</button>
+      <button class="filter-btn reset" bindtap="resetFilter">重置</button>
+    </view>
+  </view>
+
+  <!-- Chart Section -->
+  <view wx:if="{{hasRecords}}" class="chart-section card">
+    <view class="chart-section-header">
+      <view class="section-title-group">
+        <text class="section-title">血糖趋势图</text>
+        <text class="chart-reference">{{referenceProfile === 'pregnancy' ? '孕期' : '标准'}}</text>
+      </view>
+      <button class="export-chart-btn" size="mini" bindtap="exportChart">
+        导出图表
+      </button>
+    </view>
+    
+    <view class="chart-wrapper">
+      <scroll-view scroll-x="{{true}}" class="chart-scroll" style="height: {{chartHeightRpx}}rpx;">
+        <view class="chart-canvas" style="width: {{chartWidthRpx}}rpx; height: {{chartHeightRpx}}rpx;">
+          <canvas type="2d" id="historyChart" class="chart" style="width: 100%; height: 100%;"></canvas>
+        </view>
+      </scroll-view>
+      
+      <!-- Legend -->
+      <view class="legend">
+        <view class="legend-item">
+          <view class="legend-color" style="background-color: #52c41a;"></view>
+          <text class="legend-text">正常</text>
+        </view>
+        <view class="legend-item">
+          <view class="legend-color" style="background-color: #faad14;"></view>
+          <text class="legend-text">偏高</text>
+        </view>
+        <view class="legend-item">
+          <view class="legend-color" style="background-color: #f5222d;"></view>
+          <text class="legend-text">警告</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- Export Actions -->
+  <view class="export-panel card">
+    <view class="export-title">数据管理</view>
+    <view class="export-buttons">
+      <button class="export-btn" bindtap="importData">
+        <text class="btn-icon">📁</text>
+        <text>导入数据</text>
+      </button>
+      <button class="export-btn" bindtap="exportData">
+        <text class="btn-icon">📄</text>
+        <text>导出数据</text>
+      </button>
+    </view>
+    <view class="export-hint">
+      * 导入CSV文件或导出当前筛选数据
+    </view>
+  </view>
+
+  <!-- Records List -->
+  <view wx:if="{{hasRecords}}" class="records-section">
+    <view class="section-header">
+      <text class="section-title">共 {{filteredRecords.length}} 条记录</text>
+      <text class="section-subtitle">{{referenceProfile === 'pregnancy' ? '孕期' : '标准'}}</text>
+    </view>
+    
+    <view class="record-card card" wx:for="{{filteredRecords}}" wx:key="id">
+      <view class="record-header">
+        <view class="record-time-info">
+          <text class="record-date">{{item.displayTime}}</text>
+          <text class="record-type-badge">{{item.displayType}}</text>
+        </view>
+        <button class="delete-btn" size="mini" data-id="{{item.id}}" bindtap="deleteRecord">
+          删除
+        </button>
+      </view>
+      
+      <view class="record-body">
+        <view class="record-value-section">
+          <text class="value-label">血糖值</text>
+          <text class="value-number {{item.statusClass}}">
+            {{item.displayValue}} {{unit}}
+          </text>
+        </view>
+        
+        <view class="record-status">
+          <view class="status-indicator" style="background-color: {{item.status === 'normal' ? '#52c41a' : item.status === 'warning' ? '#faad14' : '#f5222d'}}"></view>
+          <text class="status-text">{{item.status === 'normal' ? '正常' : item.status === 'warning' ? '偏高' : '警告'}}</text>
+        </view>
+      </view>
+      
+      <view wx:if="{{item.note}}" class="record-note">
+        <text class="note-label">备注：</text>
+        <text class="note-text">{{item.note}}</text>
+      </view>
+      
+      <view wx:if="{{item.customTime}}" class="record-custom-time">
+        <text class="custom-time-text">餐后时间: {{item.customTime}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- Empty State -->
+  <view wx:else class="empty-state card">
+    <text class="empty-icon">📊</text>
+    <text class="empty-text">暂无记录</text>
+    <text class="empty-hint">点击底部"记录"按钮添加血糖数据</text>
+  </view>
+</view>
