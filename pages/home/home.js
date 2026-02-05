@@ -52,7 +52,7 @@ Page({
     }
 
     // Get last 30 records for chart
-    const recentRecords = glucoseUtils.sortRecordsByDate([...records], false).slice(0, 30).reverse();
+    const recentRecords = glucoseUtils.sortRecordsByDate([...records], false).slice(0, 30);
     
     // Prepare chart data
     const chartData = this.prepareChartDataForDisplay(recentRecords);
