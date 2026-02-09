@@ -184,6 +184,28 @@ Page({
     });
   },
 
+  editRecord(e) {
+    const id = e.currentTarget.dataset.id;
+    const records = wx.getStorageSync('glucoseRecords') || [];
+    const record = records.find(r => r.id === id);
+    
+    if (!record) {
+      wx.showToast({
+        title: '记录不存在',
+        icon: 'none'
+      });
+      return;
+    }
+    
+    // Store record ID for editing (since input page is a tabBar page)
+    wx.setStorageSync('editingRecordId', id);
+    
+    // Switch to input tab
+    wx.switchTab({
+      url: '/pages/input/input'
+    });
+  },
+
   deleteRecord(e) {
     const id = e.currentTarget.dataset.id;
     

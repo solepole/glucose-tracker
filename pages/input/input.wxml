@@ -1,7 +1,7 @@
 <!--pages/input/input.wxml-->
 <view class="container">
   <view class="form-container card">
-    <view class="page-title">记录血糖</view>
+    <view class="page-title">{{editMode ? '修改记录' : '记录血糖'}}</view>
 
     <!-- Glucose Value -->
     <view class="form-item">

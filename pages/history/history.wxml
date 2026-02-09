@@ -109,9 +109,14 @@
           <text class="record-date">{{item.displayTime}}</text>
           <text class="record-type-badge">{{item.displayType}}</text>
         </view>
-        <button class="delete-btn" size="mini" data-id="{{item.id}}" bindtap="deleteRecord">
-          删除
-        </button>
+        <view class="record-actions">
+          <button class="edit-btn" size="mini" data-id="{{item.id}}" bindtap="editRecord">
+            修改
+          </button>
+          <button class="delete-btn" size="mini" data-id="{{item.id}}" bindtap="deleteRecord">
+            删除
+          </button>
+        </view>
       </view>
       
       <view class="record-body">

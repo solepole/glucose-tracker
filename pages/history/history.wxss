@@ -305,6 +305,25 @@
   align-self: flex-start;
 }
 
+.record-actions {
+  display: flex;
+  gap: 15rpx;
+  align-items: center;
+}
+
+.edit-btn {
+  background-color: #089e73;
+  color: white;
+  font-size: 22rpx;
+  padding: 0;
+  border-radius: 16rpx;
+  line-height: 1;
+  margin: 0;
+  min-width: auto;
+  padding-left: 20rpx;
+  padding-right: 20rpx;
+}
+
 .delete-btn {
   background-color: #ff4d4f;
   color: white;

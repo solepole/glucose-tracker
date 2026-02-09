@@ -3,6 +3,8 @@ const glucoseUtils = require('../../utils/glucoseUtils.js');
 
 Page({
   data: {
+    editMode: false,
+    recordId: null,
     value: '',
     unit: 'mg/dL',
     unitOptions: ['mg/dL', 'mmol/L'],
@@ -36,7 +38,7 @@ Page({
     }
   },
 
-  onLoad() {
+  onLoad(options) {
     // Set current date and time
     const now = new Date();
     this.setData({
@@ -50,6 +52,53 @@ Page({
 
   onShow() {
     this.loadPreferences();
+    
+    // Check if editing existing record
+    const editingRecordId = wx.getStorageSync('editingRecordId');
+    if (editingRecordId) {
+      // Clear the flag and load the record
+      wx.removeStorageSync('editingRecordId');
+      this.loadRecordForEdit(editingRecordId);
+    }
+  },
+
+  loadRecordForEdit(id) {
+    const records = wx.getStorageSync('glucoseRecords') || [];
+    const record = records.find(r => r.id === id);
+    
+    if (!record) {
+      wx.showToast({
+        title: '记录不存在',
+        icon: 'none'
+      });
+      return;
+    }
+    
+    // Parse timestamp
+    const recordDate = new Date(record.timestamp);
+    const date = glucoseUtils.formatDate(recordDate, 'YYYY-MM-DD');
+    const time = glucoseUtils.formatDate(recordDate, 'HH:mm');
+    
+    // Find type index
+    const typeIndex = this.data.typeMap.indexOf(record.type);
+    
+    // Set unit index
+    const unitIndex = record.unit === 'mg/dL' ? 0 : 1;
+    
+    this.setData({
+      editMode: true,
+      recordId: id,
+      value: record.value.toString(),
+      unit: record.unit,
+      unitIndex: unitIndex,
+      type: record.type,
+      typeIndex: typeIndex >= 0 ? typeIndex : 0,
+      customTime: record.customTime || '',
+      showCustomTime: record.type === 'custom',
+      date: date,
+      time: time,
+      note: record.note || ''
+    });
   },
 
   loadPreferences() {
@@ -222,58 +271,108 @@ Page({
       return;
     }
 
-    const { value, unit, type, customTime, date, time, note } = this.data;
+    const { editMode, recordId, value, unit, type, customTime, date, time, note } = this.data;
     
     // Create timestamp
     const timestamp = new Date(`${date} ${time}`).toISOString();
     
-    // Create record
-    const record = {
-      id: Date.now().toString(),
-      value: parseFloat(value),
-      unit: unit,
-      type: type,
-      customTime: type === 'custom' ? customTime : '',
-      timestamp: timestamp,
-      note: note,
-      createdAt: new Date().toISOString()
-    };
-
     // Get existing records
     const records = wx.getStorageSync('glucoseRecords') || [];
     
-    // Add new record
-    records.push(record);
+    if (editMode && recordId) {
+      // Update existing record
+      const index = records.findIndex(r => r.id === recordId);
+      if (index !== -1) {
+        // Preserve original creation info
+        const originalCreatedAt = records[index].createdAt;
+        records[index] = {
+          id: recordId,
+          value: parseFloat(value),
+          unit: unit,
+          type: type,
+          customTime: type === 'custom' ? customTime : '',
+          timestamp: timestamp,
+          note: note,
+          createdAt: originalCreatedAt,
+          updatedAt: new Date().toISOString()
+        };
+      }
+    } else {
+      // Create new record
+      const record = {
+        id: Date.now().toString(),
+        value: parseFloat(value),
+        unit: unit,
+        type: type,
+        customTime: type === 'custom' ? customTime : '',
+        timestamp: timestamp,
+        note: note,
+        createdAt: new Date().toISOString()
+      };
+      records.push(record);
+    }
     
     // Save to storage
     wx.setStorageSync('glucoseRecords', records);
 
     // Show success message
     wx.showToast({
-      title: '保存成功',
+      title: editMode ? '更新成功' : '保存成功',
       icon: 'success',
       duration: 1500
     });
 
-    // Navigate back after a short delay
+    // Navigate back or reset form after a short delay
     setTimeout(() => {
-      wx.switchTab({
-        url: '/pages/home/home'
-      });
+      if (editMode) {
+        // Reset to add mode
+        const now = new Date();
+        this.setData({
+          editMode: false,
+          recordId: null,
+          value: '',
+          typeIndex: 0,
+          type: 'fasting',
+          customTime: '',
+          showCustomTime: false,
+          date: glucoseUtils.formatDate(now, 'YYYY-MM-DD'),
+          time: glucoseUtils.formatDate(now, 'HH:mm'),
+          note: ''
+        });
+        // Switch to history tab to see the updated record
+        wx.switchTab({
+          url: '/pages/history/history'
+        });
+      } else {
+        // Reset form for adding another record
+        this.resetForm();
+      }
     }, 1500);
   },
 
   resetForm() {
-    const now = new Date();
-    this.setData({
-      value: '',
-      typeIndex: 0,
-      type: 'fasting',
-      customTime: '',
-      showCustomTime: false,
-      date: glucoseUtils.formatDate(now, 'YYYY-MM-DD'),
-      time: glucoseUtils.formatDate(now, 'HH:mm'),
-      note: ''
-    });
+    if (this.data.editMode) {
+      wx.showModal({
+        title: '确认重置',
+        content: '重置将清空所有修改，确认继续吗？',
+        success: (res) => {
+          if (res.confirm) {
+            this.loadRecordForEdit(this.data.recordId);
+          }
+        }
+      });
+    } else {
+      const now = new Date();
+      this.setData({
+        value: '',
+        typeIndex: 0,
+        type: 'fasting',
+        customTime: '',
+        showCustomTime: false,
+        date: glucoseUtils.formatDate(now, 'YYYY-MM-DD'),
+        time: glucoseUtils.formatDate(now, 'HH:mm'),
+        note: ''
+      });
+    }
   }
 });

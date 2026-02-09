@@ -51,17 +51,18 @@ Page({
       return;
     }
 
-    // Get last 30 records for chart
-    const recentRecords = glucoseUtils.sortRecordsByDate([...records], false).slice(0, 30);
+    // Get last 30 records for chart and display
+    const recentRecordsNewestFirst = glucoseUtils.sortRecordsByDate([...records], false).slice(0, 30);
     
-    // Prepare chart data
-    const chartData = this.prepareChartDataForDisplay(recentRecords);
+    // Prepare chart data (oldest to newest for proper time progression)
+    const chartRecordsOldestFirst = glucoseUtils.sortRecordsByDate([...recentRecordsNewestFirst], true);
+    const chartData = this.prepareChartDataForDisplay(chartRecordsOldestFirst);
     
     // Calculate statistics
     const stats = this.calculateStats(records);
     
-    // Prepare display records
-    const displayRecords = recentRecords.slice(0, 5).map(record => {
+    // Prepare display records (keep newest first for recent records list)
+    const displayRecords = recentRecordsNewestFirst.slice(0, 5).map(record => {
       const displayValue = glucoseUtils.convertUnit(record.value, record.unit, this.data.unit);
       const status = glucoseUtils.checkGlucoseLevel(
         record.value,

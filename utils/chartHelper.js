@@ -39,6 +39,10 @@ function drawBarChart(ctx, canvas, data, options = {}) {
 
   // Clear canvas
   ctx.clearRect(0, 0, width, height);
+  
+  // Fill with white background for export
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(0, 0, width, height);
 
   // Find min and max values
   const allValues = [...normalData, ...warningData, ...dangerData].filter(v => v !== null);
